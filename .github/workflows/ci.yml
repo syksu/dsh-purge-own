@@ -1,0 +1,33 @@
+name: ci
+
+# Only DSH 0.4.0-rc.1 Web CLI is maintained. This checks the tree and the
+# adapted patch anchors; pnpm/npm install scripts are not run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/purge-panel/package-lock.json
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+      - run: npm --prefix packages/purge-panel ci --ignore-scripts --legacy-peer-deps
+      - run: npm run check:docs
+      - run: npm run check:client
+      - run: npm run test:ui
+      - run: npm test
+      - run: node --check lib/index.js && node --check lib/core.js && node --input-type=module -e "import './lib/index.js'"
