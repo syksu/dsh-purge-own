@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
-import { WINDOWS_ASAR_HANDOFF_PS1, readWindowsAsarHandoff } from '../lib/windows-asar-handoff.js';
+import { WINDOWS_ASAR_HANDOFF_PS1, scheduleWindowsAsarHandoff, readWindowsAsarHandoff } from '../lib/windows-asar-handoff.js';
 
 // 夹具用 import.meta.url 定位：Windows 上 cwd 可能被外层脚本改掉，
 // 用 cwd 拼接时（path.resolve 相对写法）会指向不存在的路径。
@@ -107,7 +107,7 @@ test('Windows native sharing violation retries, permanent collision fails withou
 
 for (const [scenario, script, exitCode] of [
   ['script exits normally', 'exit 0', 0],
-  ['script returns nonzero to PowerShell', 'exit 5', 1],
+  ['script returns nonzero to PowerShell', 'exit 5', 5],
   ['PowerShell process exits with 5', '[Environment]::Exit(5)', 5],
 ]) test(`Windows reports the helper process exit separately: ${scenario}`, {
   skip: process.platform !== 'win32',
@@ -156,7 +156,7 @@ test('concurrent state readers see complete JSON through archive lock retries an
   fs.writeFileSync(helper, WINDOWS_ASAR_HANDOFF_PS1, 'utf8');
   const fixture = fileURLToPath(new URL('./fixtures/windows-handoff-state-reader.ps1', import.meta.url));
   for (let round = 1; round <= 3; round++) {
-    const stdout = execFileSync('powershell.exe', ['-NoProfile', '-File', fixture, '-Helper', helper],
+    const stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fixture, '-Helper', helper],
       { encoding: 'utf8', timeout: 40000 });
     const result = JSON.parse(stdout);
     assert.equal(result.lockCycles, 8);
@@ -185,7 +185,7 @@ catch {
 }
 throw 'Unexpected success for an invalid process handle'
 `);
-  const output = execFileSync('powershell.exe', ['-NoProfile','-File',file], {encoding:'utf8'});
+  const output = execFileSync('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-File',file], {encoding:'utf8'});
   assert.match(output, /IsProcessInJob win32_code=6/);
 });
 
@@ -208,6 +208,7 @@ test('#450 a real failed job query retains its native code and never reports a h
     }
   });
   t.after(()=>fs.rmSync(path.join(os.tmpdir(),'dsh-purge-handoff-'+handoff.token+'.ps1'),{force:true}));
+  t.after(()=>fs.rmSync(path.join(os.tmpdir(),'dsh-purge-handoff-'+handoff.token+'-runner.mjs'),{force:true}));
   let result;
   for(let i=0;i<100;i++) {
     await wait(150);
@@ -220,4 +221,55 @@ test('#450 a real failed job query retains its native code and never reports a h
   assert.equal(result.error.child_pid,null);
   assert.doesNotMatch(result.detail,/child_exit_code/);
   assert.equal(fs.readFileSync(asar,'utf8'),'original');
+});
+
+test('real Windows broker acknowledges through the Node wrapper and completes after quit', {
+  skip: process.platform !== 'win32',
+}, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'purge-broker-'));
+  const asar = path.join(root, 'app.asar');
+  const exe = path.join(root, 'broker-holder.exe');
+  const ready = path.join(root, 'holder-ready');
+  fs.writeFileSync(asar, 'original archive');
+  fs.mkdirSync(path.join(root, 'app'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'app', 'package.json'), '{}');
+  fs.copyFileSync(process.execPath, exe);
+  const holder = spawn(exe, ['-e', "require('node:fs').writeFileSync(process.argv[1],'ready');setInterval(()=>{},1000)", ready], {
+    stdio: 'ignore', windowsHide: true,
+  });
+  let token = '';
+  t.after(() => {
+    try { holder.kill(); } catch {}
+    fs.rmSync(root, { recursive: true, force: true });
+    if (token) {
+      fs.rmSync(path.join(os.tmpdir(), `dsh-purge-handoff-${token}.ps1`), { force: true });
+      fs.rmSync(path.join(os.tmpdir(), `dsh-purge-handoff-${token}-runner.mjs`), { force: true });
+    }
+  });
+  for (let i = 0; i < 100 && !fs.existsSync(ready); i++) await wait(100);
+  assert.equal(fs.existsSync(ready), true, 'holder did not start');
+  const requested = scheduleWindowsAsarHandoff({ exe, asar });
+  token = requested.handoff.token;
+  let state;
+  try {
+    for (let i = 0; i < 250; i++) {
+      await wait(100);
+      state = readWindowsAsarHandoff(asar);
+      if (['waiting_for_quit', 'failed', 'expired'].includes(state?.phase)) break;
+    }
+    assert.equal(state?.phase, 'waiting_for_quit', JSON.stringify(state));
+    assert.equal(fs.readFileSync(asar, 'utf8'), 'original archive');
+    holder.kill();
+    for (let i = 0; i < 150; i++) {
+      await wait(100);
+      state = readWindowsAsarHandoff(asar);
+      if (['complete', 'failed', 'expired'].includes(state?.phase)) break;
+    }
+    assert.equal(state?.phase, 'complete', JSON.stringify(state));
+    assert.equal(fs.existsSync(asar), false);
+    assert.equal(fs.readFileSync(state.backup, 'utf8'), 'original archive');
+  } catch (error) {
+    try { console.error('broker evidence:', fs.readFileSync(asar + '.purge-handoff.json.broker.log', 'utf8')); } catch {}
+    throw error;
+  }
 });

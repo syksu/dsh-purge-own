@@ -11,6 +11,7 @@ import { NEW_TOOL_PATCHES } from "../lib/patches/new-tools.mjs";
 import { applyReplacementsToText } from "../lib/core/verify.mjs";
 const patch = NEW_TOOL_PATCHES.find(item => item.id === 45);
 const nativeCall = "\t\t\t\tthis.updater.quitAndInstall(true, true);";
+const nestedNativeCall = "\t\t\t\t\tthis.updater.quitAndInstall(true, true);";
 const legacy = 'function dshPurgeHandoffDesktopUpdate(owner) {\n\towner.updater.quitAndInstall(true, true);\n}\nvar DesktopUpdateCoordinator = class {';
 test("native, previously modified and CRLF call sites migrate once", () => {
   for (const original of [nativeCall, legacy + "\n" + nativeCall.replace("this.updater.quitAndInstall(true, true)", "dshPurgeHandoffDesktopUpdate(this)")]) {
@@ -22,6 +23,11 @@ test("native, previously modified and CRLF call sites migrate once", () => {
     }
   }
   assert.equal(applyReplacementsToText(nativeCall + "\n" + nativeCall, patch).hitMismatch.actual, 2);
+  const nested = applyReplacementsToText(nestedNativeCall, patch);
+  assert.equal(nested.changed, true);
+  assert.match(nested.text, /^\t{5}\/\/ dsh-purge: verified official installer handoff/m);
+  assert.match(nested.text, /^\t{5}\tif \(await handoffOfficialInstaller\(this, process\.execPath, home\)\) app\.quit\(\);$/m);
+  assert.equal(applyReplacementsToText(nested.text, patch).changed, false);
 });
 test("both package names in both profiles can hand off, missing helper is reported before quitting", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "official-handoff-"));

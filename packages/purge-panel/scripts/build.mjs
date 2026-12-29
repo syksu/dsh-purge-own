@@ -20,6 +20,17 @@ const result = await build({
   format: "cjs",
   target: "es2022",
   external: ["react", "react-dom"],
+  plugins: [{
+    name: "normalize-css-newlines",
+    setup(build) {
+      // CSS is embedded as a JavaScript string. Keep the bundle identical
+      // whether the checkout uses Windows CRLF or Unix LF line endings.
+      build.onLoad({ filter: /\.css$/ }, async args => {
+        const text = await fs.readFile(args.path, "utf8");
+        return { contents: text.replace(/\r\n?/g, "\n"), loader: "text" };
+      });
+    },
+  }],
   treeShaking: true,
   legalComments: "inline",
   loader: { ".css": "text", ".png": "dataurl" },

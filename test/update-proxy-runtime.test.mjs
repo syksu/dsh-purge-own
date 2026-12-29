@@ -7,14 +7,17 @@ import {fileURLToPath} from 'node:url';
 import {requestUpdate} from '../lib/update-http.js';
 import {prepareRelease,PACKAGE,REPOSITORY} from '../lib/community.js';
 import {createHash} from 'node:crypto';
+import {opensslExecutable} from './fixtures/openssl-executable.mjs';
 const exec=promisify(execFile);
 
 test('real CONNECT tunnel validates TLS, scopes credentials and respects total timeout',async t=>{
   if(!process.env.PURGE_PROXY_TEST_CHILD) {
     const tmp=process.env.PURGE_TEST_TLS_DIR || fs.mkdtempSync(path.join(os.tmpdir(),'purge-tls-'));
     if(!process.env.PURGE_TEST_TLS_DIR) {
-      try {await exec('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(tmp,'key.pem'),'-out',path.join(tmp,'cert.pem'),'-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,DNS:api.github.com,DNS:release-assets.githubusercontent.com,DNS:mirror.example']);}
-      catch(e) {if(process.platform==='win32' && e.code==='ENOENT'){t.skip('Provide PURGE_TEST_TLS_DIR when OpenSSL is unavailable');return;}throw e;}
+      const openssl=opensslExecutable();
+      if(!openssl){t.skip('Provide OpenSSL on PATH, PURGE_OPENSSL, or PURGE_TEST_TLS_DIR for real TLS tests');return;}
+      try {await exec(openssl,['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(tmp,'key.pem'),'-out',path.join(tmp,'cert.pem'),'-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,DNS:api.github.com,DNS:release-assets.githubusercontent.com,DNS:mirror.example']);}
+      catch(e) {if(e.code==='ENOENT'){t.skip('OpenSSL CLI unavailable for real TLS tests');return;}throw e;}
     }
     try {
       const env={...process.env,PURGE_PROXY_TEST_CHILD:'1',PURGE_TEST_TLS_DIR:tmp,NODE_EXTRA_CA_CERTS:path.join(tmp,'cert.pem')};

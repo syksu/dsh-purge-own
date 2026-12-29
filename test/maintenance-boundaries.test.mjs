@@ -5,7 +5,7 @@ import {diskFs} from '../lib/extract-asar.js';
 const fs = diskFs();
 import os from 'node:os';
 import path from 'node:path';
-import {extractAsar, extractAsarToSide, verifyStagedAsar, overlayAsarUnpacked, hostFs} from '../lib/extract-asar.js';
+import {extractAsar, extractAsarAsync, extractAsarToSide, extractAsarToSideAsync, verifyStagedAsar, overlayAsarUnpacked, overlayAsarUnpackedAsync, hostFs} from '../lib/extract-asar.js';
 import {assertPathWithin} from '../lib/redteam/validate.js';
 import {restoreBackupFile, restoreBackupFileSync} from '../lib/restore-backup.js';
 import {revertAll} from '../lib/core.js';
@@ -78,6 +78,78 @@ test('normal asar extracts nested files, empty files and executable permissions'
   const dest=path.join(root,'out');assert.equal(extractAsar(asar,dest),3);
   assert.equal(fs.readFileSync(path.join(dest,'folder/file'),'utf8'),'TEST');assert.equal(fs.statSync(path.join(dest,'folder/empty')).size,0);
   if(process.platform!=='win32')assert(fs.statSync(path.join(dest,'folder/exec')).mode&0o100);
+}));
+
+test('async archive extraction matches sync for nested, empty and executable files', owned(async root => {
+  const asar = archive(root, { folder: { files: {
+    file: content,
+    empty: { size: 0, offset: '4' },
+    exec: { ...content, executable: true },
+  } } });
+  const syncDest = path.join(root, 'sync'), asyncDest = path.join(root, 'async');
+  assert.equal(extractAsar(asar, syncDest), 3);
+  assert.equal(await extractAsarAsync(asar, asyncDest, { concurrency: 2 }), 3);
+  for (const rel of ['folder/file', 'folder/empty', 'folder/exec']) {
+    assert.deepEqual(fs.readFileSync(path.join(asyncDest, rel)), fs.readFileSync(path.join(syncDest, rel)));
+    assert.equal(fs.statSync(path.join(asyncDest, rel)).size, fs.statSync(path.join(syncDest, rel)).size);
+  }
+  if (process.platform !== 'win32') {
+    assert(fs.statSync(path.join(syncDest, 'folder/exec')).mode & 0o100);
+    assert(fs.statSync(path.join(asyncDest, 'folder/exec')).mode & 0o100);
+  }
+}));
+
+test('async extraction rejects unsafe names and invalid ranges before writing', owned(async root => {
+  for (const files of [{ good: content, '../escape': content }, { good: content, bad: { size: 99, offset: '0' } }]) {
+    const asar = archive(root, files), dest = path.join(root, 'out');
+    await assert.rejects(() => extractAsarAsync(asar, dest), /Invalid asar/);
+    assert(!fs.existsSync(dest));
+    assert(!fs.existsSync(path.join(root, 'escape')));
+  }
+}));
+
+test('async extraction to side preserves the active installation and removes failed staging', owned(async root => {
+  const dest = path.join(root, 'active');
+  fs.mkdirSync(dest);
+  fs.writeFileSync(path.join(dest, 'keep'), 'original');
+  const asar = archive(root, { good: content, bad: { size: 99, offset: '0' } });
+  await assert.rejects(() => extractAsarToSideAsync(asar, dest), /Invalid asar/);
+  assert.equal(fs.readFileSync(path.join(dest, 'keep'), 'utf8'), 'original');
+  assert(!fs.existsSync(dest + '.dshpurge-next'));
+}));
+
+test('async archive extraction and overlay refuse pre-existing junctions', owned(async root => {
+  const other = path.join(root, 'other');
+  fs.mkdirSync(other);
+  fs.writeFileSync(path.join(other, 'file'), 'keep');
+  const asar = archive(root, { folder: { files: { file: content } } });
+  const dest = path.join(root, 'out');
+  fs.mkdirSync(dest);
+  fs.symlinkSync(other, path.join(dest, 'folder'), process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(() => extractAsarAsync(asar, dest), /symbolic link/);
+  const overlayDest = path.join(root, 'overlay');
+  fs.mkdirSync(overlayDest);
+  fs.mkdirSync(asar + '.unpacked/folder', { recursive: true });
+  fs.writeFileSync(asar + '.unpacked/folder/file', 'new');
+  fs.symlinkSync(other, path.join(overlayDest, 'folder'), process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(() => overlayAsarUnpackedAsync(asar, overlayDest), /symbolic link/);
+  assert.equal(fs.readFileSync(path.join(other, 'file'), 'utf8'), 'keep');
+}));
+
+test('async unpacked overlay copies files concurrently and keeps existing targets', owned(async root => {
+  const asar = archive(root, { file: content });
+  const dest = path.join(root, 'out');
+  fs.mkdirSync(dest);
+  fs.writeFileSync(path.join(dest, 'existing'), 'keep');
+  fs.mkdirSync(asar + '.unpacked/nested', { recursive: true });
+  fs.writeFileSync(asar + '.unpacked/existing', 'new');
+  fs.writeFileSync(asar + '.unpacked/nested/file', 'copied');
+  const result = await overlayAsarUnpackedAsync(asar, dest, { concurrency: 2 });
+  assert.equal(result.copied, 1);
+  assert.equal(fs.readFileSync(path.join(dest, 'existing'), 'utf8'), 'keep');
+  assert.equal(fs.readFileSync(path.join(dest, 'nested/file'), 'utf8'), 'copied');
+  fs.rmSync(asar + '.unpacked', { recursive: true, force: true });
+  assert.deepEqual(await overlayAsarUnpackedAsync(asar, dest), { copied: 0, missing: true });
 }));
 
 test('path validation rejects actual outside symlink or Windows junction including new files',owned(root=>{
@@ -190,8 +262,13 @@ test('unpacked integrity rejects a substituted file and unrecognized signed-size
   assert.throws(() => verifyStagedAsar(asar, stage), /unexpected entry size.*预期 3 字节，实际 15 字节/);
 }));
 
-test('0.3.0-rc.3 win-x64 pins signed native sidecars for both official channels', () => {
+test('reviewed Windows x64 releases pin signed native sidecars', () => {
   const expected = {
+    '0027f8536e1de23fd279afada65d088f65e5ed5150de98c8bcd986dd57626101': {
+      'lib/native/win32-x64/frame-forwarding.node': '0fd39ffc900e5d2e31a3624ab1750c61241909c7f1a871524668c6a4835afa28',
+      'lib/native/win32-x64/shared-texture-hop.node': '18e8fe64a907d9e8df363b6769b35110d820710d9db50663a953783e67414848',
+      'lib/native/win32-x64/shared-texture-ingress.node': '66f518635a5166b564abc9e5a6acfbcff9ac878c8097503a683b2766009f400d',
+    },
     'b459394424e104f97ce8501544cda7e1f1374b40c642e5d9d01334b090ae2226': {
       'lib/native/win32-x64/frame-forwarding.node': '6e5e67f7585b7c411f1105211f2958db29f0769be41063dffbada7343409e266',
       'lib/native/win32-x64/shared-texture-hop.node': 'eff8173d869d44d765fd1d5ebb0f4cadb594da78abf004e83ee6e137b760c407',

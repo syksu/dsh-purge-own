@@ -225,10 +225,12 @@ export function LayoutNotice({ info }) {
       ),
     );
   }
+  const rebuiltArchive = info.host_layout?.state === "rebuilt_archive_entry";
   const confirmed =
-    info.host_layout?.state === "unpacked_entry" &&
+    (info.host_layout?.state === "unpacked_entry" &&
     info.host_layout?.process?.matches_target === true &&
-    info.host_layout?.disk?.archive_exists === false;
+    info.host_layout?.disk?.archive_exists === false) ||
+    (rebuiltArchive && info.host_layout?.process?.matches_target === true);
   const diskNote =
     info.host_layout?.disk?.archive_exists === true ? t("page.onDisk") : "";
   const failed = [
@@ -267,7 +269,7 @@ export function LayoutNotice({ info }) {
   return h(
     "details",
     { className: "dshpp-layout-details" },
-    h("summary", null, t("page.unpacked")),
+    h("summary", null, t(rebuiltArchive ? "page.rebuilt" : "page.unpacked")),
     h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail),
   );
 }

@@ -4,10 +4,12 @@ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import https from 'node:https';import http from 'node:http';import net from 'node:net';
 import {execFile} from 'node:child_process';import {promisify} from 'node:util';
 import {curlReleaseRequest,downloadReleaseFile} from '../scripts/bootstrap-install.mjs';
+import {opensslExecutable} from './fixtures/openssl-executable.mjs';
 const exec=promisify(execFile);
-test('real system curl: CONNECT/TLS, binary body, redirect validation, limits, timeout and curlrc isolation',async()=>{
+test('real system curl: CONNECT/TLS, binary body, redirect validation, limits, timeout and curlrc isolation',async t=>{
+  const openssl=opensslExecutable();
+  if(!openssl){t.skip('OpenSSL CLI unavailable; install OpenSSL or set PURGE_OPENSSL to run real TLS tests');return;}
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'purge-bootstrap-tls-'));
-  const openssl=process.platform==='win32'?path.join(process.env.ProgramFiles||'C:\\Program Files','Git/usr/bin/openssl.exe'):'openssl';
   await exec(openssl,['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(tmp,'key.pem'),'-out',path.join(tmp,'cert.pem'),'-days','1','-subj','/CN=github.com','-addext','subjectAltName=DNS:github.com,DNS:release-assets.githubusercontent.com']);
   const sockets=new Set(),requests=[];
   const binary=Buffer.from([0,255,10,13,128,1,2]);

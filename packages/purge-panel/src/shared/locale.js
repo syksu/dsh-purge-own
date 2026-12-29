@@ -72,7 +72,7 @@ const panelZh = {
   "page.checkHost": "请先检查宿主诊断",
   "page.retry": "确认当前桌面实例后，点「应用」重新安排换包",
   "page.notScheduled":
-    "尚未安排换包。点「应用」后会先校验解包结果，校验通过后才会安排换包",
+    "尚未安排换包。点「应用」后会重建并校验补丁后的 app.asar，校验通过后才会安排换包",
   "page.reappeared": "归档再次出现，旧换包记录不代表当前已完成",
   "page.backupMissing": "原归档备份缺失，请检查诊断",
   "page.unknownTarget": "目标实例未确定",
@@ -80,11 +80,11 @@ const panelZh = {
   "page.starting": "已请求启动，助手尚未确认就绪。请保持 DSH 打开",
   "page.ready": "助手已就绪，正在校验归档。请先不要退出",
   "page.waiting":
-    "等待完整退出（macOS 用 ⌘Q，Windows 从系统托盘退出）。请勿使用应用内重启，等换包完成后再手动打开",
+    "等待完整退出换包：Windows 点上方「重启」会自动完整退出、换包并重新打开；macOS 用 ⌘Q。也可手动完全退出后再打开 DSH",
   "page.locked": "等待归档解锁，请勿重开 DSH",
   "page.moving": "正在保留原归档，请勿重开 DSH",
-  "page.complete": "换包完成，请手动打开 DSH",
-  "page.unsealed": "归档已移走，请手动打开 DSH",
+  "page.complete": "换包完成，可重新打开 DSH",
+  "page.unsealed": "归档已移走，可重新打开 DSH",
   "page.failed": "换包失败，请检查下方原因和宿主诊断",
   "page.expired": "换包已过期。",
   "page.stopped": "助手已停止或未确认启动，请核对启动日志。",
@@ -96,6 +96,7 @@ const panelZh = {
   "page.unconfirmed":
     " 换包未完成。当前无法确认已加载 app/ 中的修改，请勿以磁盘写入计数判断。",
   "page.unpacked": "✓ 已从解包目录启动（换包完成）",
+  "page.rebuilt": "✓ 已从重建归档启动（换包完成）",
   "page.community": "版本 ",
   "page.authRequired": "演练台需要先完成一次授权。",
   "page.auth": "去授权",
@@ -546,8 +547,8 @@ export const zh = {
   "steps.title": "写入流程",
   "steps.1.t": "点「应用」",
   "steps.1.d": "把开关对应的补丁写进宿主文件，写前自动备份。",
-  "steps.2.t": "手动退出 DSH",
-  "steps.2.d": "如需换包，请等上方提示完整退出，再手动退出。换包完成后再打开。",
+  "steps.2.t": "重启或退出 DSH",
+  "steps.2.d": "Windows 点上方「重启」会自动完整退出、换包并重新打开；macOS 按 ⌘Q 手动退出，换包完成后再打开。",
   "steps.3.t": "回来核对",
   "steps.3.d": "本页数字应为全绿；又出现待应用说明宿主升级覆盖过，再点一次。",
   "steps.foot": "「本端不适用」不进分母，也不计入任何失败计数。",
@@ -967,7 +968,7 @@ const panelEn = {
   "page.retry":
     "Verify the desktop installation, then select Apply to try again",
   "page.notScheduled":
-    "Select Apply to verify the extracted files and schedule the archive switch",
+    "Select Apply to rebuild and verify the patched app.asar, then schedule the archive switch",
   "page.reappeared":
     "The archive is back. The previous switch no longer confirms the current state",
   "page.backupMissing":
@@ -977,11 +978,11 @@ const panelEn = {
   "page.starting": "Waiting for the helper to start. Keep DSH open",
   "page.ready": "The helper is checking the archive. Keep DSH open",
   "page.waiting":
-    "Quit DSH completely (⌘Q on macOS or exit from the system tray on Windows). Avoid in-app restart. Reopen DSH manually once the switch finishes",
+    "Waiting for the full quit and archive switch: on Windows, select Restart above to quit, switch and reopen automatically; on macOS use ⌘Q. You can also quit completely and reopen DSH manually",
   "page.locked": "Waiting for the archive to unlock. Keep DSH closed",
   "page.moving": "Backing up the original archive. Keep DSH closed",
-  "page.complete": "Archive switch complete. Open DSH manually",
-  "page.unsealed": "Archive already moved. Open DSH manually",
+  "page.complete": "Archive switch complete. Reopen DSH",
+  "page.unsealed": "Archive already moved. Reopen DSH",
   "page.failed": "Switch failed. Check the details below and host diagnostics",
   "page.expired": "The switch expired. ",
   "page.stopped":
@@ -995,6 +996,7 @@ const panelEn = {
   "page.unconfirmed":
     " Switch incomplete. Disk writes cannot confirm that changes in app/ are loaded.",
   "page.unpacked": "✓ Started from the unpacked directory",
+  "page.rebuilt": "✓ Started from the rebuilt archive",
   "page.community": "Version ",
   "page.authRequired": "Authorize the lab before first use.",
   "page.auth": "Review authorization",
@@ -1488,9 +1490,9 @@ export const en = {
   "steps.1.t": "Press Apply",
   "steps.1.d":
     "Writes the selected patches into host files, with a backup first.",
-  "steps.2.t": "Quit DSH yourself",
+  "steps.2.t": "Restart or quit DSH",
   "steps.2.d":
-    "For an archive swap, wait for the full quit prompt. Quit manually and reopen only after the swap finishes.",
+    "On Windows, select Restart above to quit, swap the archive and reopen automatically. On macOS, press ⌘Q and reopen after the swap finishes.",
   "steps.3.t": "Come back and check",
   "steps.3.d":
     "Everything should be green. Pending again means a host upgrade overwrote it; apply once more.",

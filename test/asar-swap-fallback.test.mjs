@@ -53,7 +53,7 @@ test('real Windows PowerShell: wait for process, preserve archive, complete with
   const ps=path.join(f.root,'handoff.ps1');fs.writeFileSync(ps,script);const state=f.asar+'.purge-handoff.json';let helper;
   try {
     await until(()=>fs.existsSync(ready));
-    helper=spawn(powershell,['-NoProfile','-File',ps,'-ExePath',exe,'-AsarPath',f.asar,'-StatePath',state,'-Token','test','-TimeoutSeconds','10','-PollMilliseconds','100'],{stdio:'pipe'});
+    helper=spawn(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',ps,'-ExePath',exe,'-AsarPath',f.asar,'-StatePath',state,'-Token','test','-TimeoutSeconds','10','-PollMilliseconds','100'],{stdio:'pipe'});
     let stderr='';helper.stderr.on('data',b=>stderr+=b);
     await until(()=>readWindowsAsarHandoff(f.asar)?.phase==='waiting_for_quit',30000).catch(e=>{throw Error(e.message+' exit='+helper.exitCode+' state='+JSON.stringify(readWindowsAsarHandoff(f.asar))+' '+stderr)});
     assert.ok(fs.existsSync(f.asar));assert.equal(holder.exitCode,null);
@@ -63,14 +63,14 @@ test('real Windows PowerShell: wait for process, preserve archive, complete with
 });
 
 test('real Windows PowerShell: missing unpacked app fails visibly, leaves original',{skip:process.platform!=='win32'},()=>{
- const f=fixture();try{fs.rmSync(path.join(f.root,'app'),{recursive:true});const ps=path.join(f.root,'handoff.ps1');fs.writeFileSync(ps,script);const r=spawnSync(powershell,['-NoProfile','-File',ps,'-ExePath',path.join(f.root,'missing.exe'),'-AsarPath',f.asar,'-StatePath',f.asar+'.purge-handoff.json','-Token','missing'],{encoding:'utf8'});assert.equal(r.status,1);assert.equal(readWindowsAsarHandoff(f.asar).phase,'failed');assert.equal(fs.readFileSync(f.asar,'utf8'),'original archive');}finally{fs.rmSync(f.root,{recursive:true,force:true});}
+ const f=fixture();try{fs.rmSync(path.join(f.root,'app'),{recursive:true});const ps=path.join(f.root,'handoff.ps1');fs.writeFileSync(ps,script);const r=spawnSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',ps,'-ExePath',path.join(f.root,'missing.exe'),'-AsarPath',f.asar,'-StatePath',f.asar+'.purge-handoff.json','-Token','missing'],{encoding:'utf8'});assert.equal(r.status,1);assert.equal(readWindowsAsarHandoff(f.asar).phase,'failed');assert.equal(fs.readFileSync(f.asar,'utf8'),'original archive');}finally{fs.rmSync(f.root,{recursive:true,force:true});}
 });
 
 test('real Windows PowerShell: missing unpacked runtime blocks handoff and retains archive',{skip:process.platform!=='win32'},()=>{
  const f=fixture();try {
   const entry=path.join(f.root,'runtime/primary-runtime/dependencies/pnpm/bin/pnpm.mjs');fs.mkdirSync(path.dirname(entry),{recursive:true});fs.writeFileSync(entry,'runtime');
   const ps=path.join(f.root,'handoff.ps1');fs.writeFileSync(ps,script);
-  const r=spawnSync(powershell,['-NoProfile','-File',ps,'-ExePath',path.join(f.root,'missing.exe'),'-AsarPath',f.asar,'-StatePath',f.asar+'.purge-handoff.json','-Token','runtime'],{encoding:'utf8'});
+  const r=spawnSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',ps,'-ExePath',path.join(f.root,'missing.exe'),'-AsarPath',f.asar,'-StatePath',f.asar+'.purge-handoff.json','-Token','runtime'],{encoding:'utf8'});
   assert.equal(r.status,1);assert.match(readWindowsAsarHandoff(f.asar).detail,/Unpacked CLI cannot locate the sibling runtime/);assert.equal(fs.readFileSync(f.asar,'utf8'),'original archive');
  }finally{fs.rmSync(f.root,{recursive:true,force:true});}
 });
@@ -85,7 +85,7 @@ test('real Windows PowerShell: locked archive retries, timeout and changed archi
  let helper;
  try {
   await until(()=>fs.existsSync(ready));
-  helper=spawn(powershell,['-NoProfile','-File',ps,'-ExePath',path.join(f.root,'none.exe'),'-AsarPath',f.asar,'-StatePath',state,'-Token','locked','-TimeoutSeconds','1','-PollMilliseconds','100'],{stdio:'ignore'});
+  helper=spawn(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',ps,'-ExePath',path.join(f.root,'none.exe'),'-AsarPath',f.asar,'-StatePath',state,'-Token','locked','-TimeoutSeconds','1','-PollMilliseconds','100'],{stdio:'ignore'});
   await until(()=>readWindowsAsarHandoff(f.asar)?.phase==='expired');
   // Save-State publishes JSON before appending its log. A terminal phase is
   // not proof that PowerShell has closed the log handle (Windows sharing lock).
@@ -96,7 +96,7 @@ test('real Windows PowerShell: locked archive retries, timeout and changed archi
   // Keep a known executable alive so we can replace the archive between ready
   // and quit, simulating an official update during the handoff window.
   const exe=path.join(f.root,'holder.exe');fs.copyFileSync(process.execPath,exe);const holderReady=path.join(f.root,'holder-ready');const holder=spawn(exe,['-e',"require('node:fs').writeFileSync(process.argv[1],'ready');setInterval(()=>{},1000)",holderReady],{stdio:'ignore'});
-  fs.rmSync(state);helper=spawn(powershell,['-NoProfile','-File',ps,'-ExePath',exe,'-AsarPath',f.asar,'-StatePath',state,'-Token','changed','-TimeoutSeconds','10','-PollMilliseconds','100'],{stdio:'ignore'});
+  fs.rmSync(state);helper=spawn(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',ps,'-ExePath',exe,'-AsarPath',f.asar,'-StatePath',state,'-Token','changed','-TimeoutSeconds','10','-PollMilliseconds','100'],{stdio:'ignore'});
   try {await until(()=>fs.existsSync(holderReady));await until(()=>readWindowsAsarHandoff(f.asar)?.phase==='waiting_for_quit');fs.writeFileSync(f.asar,'new official archive');holder.kill();await until(()=>readWindowsAsarHandoff(f.asar)?.phase==='failed');assert.match(readWindowsAsarHandoff(f.asar).detail,/Archive changed/);assert.equal(fs.readFileSync(f.asar,'utf8'),'new official archive');}
   finally{holder.kill();}
  }finally{locker.kill();helper?.kill();await wait(300);fs.rmSync(f.root,{recursive:true,force:true});}
@@ -229,7 +229,7 @@ test('Windows handoff refuses a mismatched or duplicate migrated CLI call before
     const state=f.asar+'.purge-handoff.json';
     for (const body of [dual,'async function runDesktopCli(runtimeDir, supportDir) {\n}\n'+dual+'\n'+dual]) {
       fs.writeFileSync(cli,body);
-      const r=spawnSync(powershell,['-NoProfile','-File',helper,'-ExePath',path.join(f.root,'absent.exe'),
+      const r=spawnSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',helper,'-ExePath',path.join(f.root,'absent.exe'),
         '-AsarPath',f.asar,'-StatePath',state,'-Token','invalid'],{encoding:'utf8',timeout:25000});
       assert.equal(r.status,1,r.stderr);
       assert.match(readWindowsAsarHandoff(f.asar).detail,/Unpacked CLI cannot locate/);

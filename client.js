@@ -9566,18 +9566,18 @@ var panelZh = {
   "page.archiveUnknown": "\u76EE\u6807\u78C1\u76D8\u4ECD\u6709 app.asar\uFF1B\u5F53\u524D\u8FDB\u7A0B\u52A0\u8F7D\u6765\u6E90\u5C1A\u672A\u786E\u8BA4\u3002",
   "page.checkHost": "\u8BF7\u5148\u68C0\u67E5\u5BBF\u4E3B\u8BCA\u65AD",
   "page.retry": "\u786E\u8BA4\u5F53\u524D\u684C\u9762\u5B9E\u4F8B\u540E\uFF0C\u70B9\u300C\u5E94\u7528\u300D\u91CD\u65B0\u5B89\u6392\u6362\u5305",
-  "page.notScheduled": "\u5C1A\u672A\u5B89\u6392\u6362\u5305\u3002\u70B9\u300C\u5E94\u7528\u300D\u540E\u4F1A\u5148\u6821\u9A8C\u89E3\u5305\u7ED3\u679C\uFF0C\u6821\u9A8C\u901A\u8FC7\u540E\u624D\u4F1A\u5B89\u6392\u6362\u5305",
+  "page.notScheduled": "\u5C1A\u672A\u5B89\u6392\u6362\u5305\u3002\u70B9\u300C\u5E94\u7528\u300D\u540E\u4F1A\u91CD\u5EFA\u5E76\u6821\u9A8C\u8865\u4E01\u540E\u7684 app.asar\uFF0C\u6821\u9A8C\u901A\u8FC7\u540E\u624D\u4F1A\u5B89\u6392\u6362\u5305",
   "page.reappeared": "\u5F52\u6863\u518D\u6B21\u51FA\u73B0\uFF0C\u65E7\u6362\u5305\u8BB0\u5F55\u4E0D\u4EE3\u8868\u5F53\u524D\u5DF2\u5B8C\u6210",
   "page.backupMissing": "\u539F\u5F52\u6863\u5907\u4EFD\u7F3A\u5931\uFF0C\u8BF7\u68C0\u67E5\u8BCA\u65AD",
   "page.unknownTarget": "\u76EE\u6807\u5B9E\u4F8B\u672A\u786E\u5B9A",
   "page.unreadable": "\u6362\u5305\u8BB0\u5F55\u4E0D\u53EF\u8BFB\uFF0C\u8BF7\u68C0\u67E5\u8BCA\u65AD",
   "page.starting": "\u5DF2\u8BF7\u6C42\u542F\u52A8\uFF0C\u52A9\u624B\u5C1A\u672A\u786E\u8BA4\u5C31\u7EEA\u3002\u8BF7\u4FDD\u6301 DSH \u6253\u5F00",
   "page.ready": "\u52A9\u624B\u5DF2\u5C31\u7EEA\uFF0C\u6B63\u5728\u6821\u9A8C\u5F52\u6863\u3002\u8BF7\u5148\u4E0D\u8981\u9000\u51FA",
-  "page.waiting": "\u7B49\u5F85\u5B8C\u6574\u9000\u51FA\uFF08macOS \u7528 \u2318Q\uFF0CWindows \u4ECE\u7CFB\u7EDF\u6258\u76D8\u9000\u51FA\uFF09\u3002\u8BF7\u52FF\u4F7F\u7528\u5E94\u7528\u5185\u91CD\u542F\uFF0C\u7B49\u6362\u5305\u5B8C\u6210\u540E\u518D\u624B\u52A8\u6253\u5F00",
+  "page.waiting": "\u7B49\u5F85\u5B8C\u6574\u9000\u51FA\u6362\u5305\uFF1AWindows \u70B9\u4E0A\u65B9\u300C\u91CD\u542F\u300D\u4F1A\u81EA\u52A8\u5B8C\u6574\u9000\u51FA\u3001\u6362\u5305\u5E76\u91CD\u65B0\u6253\u5F00\uFF1BmacOS \u7528 \u2318Q\u3002\u4E5F\u53EF\u624B\u52A8\u5B8C\u5168\u9000\u51FA\u540E\u518D\u6253\u5F00 DSH",
   "page.locked": "\u7B49\u5F85\u5F52\u6863\u89E3\u9501\uFF0C\u8BF7\u52FF\u91CD\u5F00 DSH",
   "page.moving": "\u6B63\u5728\u4FDD\u7559\u539F\u5F52\u6863\uFF0C\u8BF7\u52FF\u91CD\u5F00 DSH",
-  "page.complete": "\u6362\u5305\u5B8C\u6210\uFF0C\u8BF7\u624B\u52A8\u6253\u5F00 DSH",
-  "page.unsealed": "\u5F52\u6863\u5DF2\u79FB\u8D70\uFF0C\u8BF7\u624B\u52A8\u6253\u5F00 DSH",
+  "page.complete": "\u6362\u5305\u5B8C\u6210\uFF0C\u53EF\u91CD\u65B0\u6253\u5F00 DSH",
+  "page.unsealed": "\u5F52\u6863\u5DF2\u79FB\u8D70\uFF0C\u53EF\u91CD\u65B0\u6253\u5F00 DSH",
   "page.failed": "\u6362\u5305\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u4E0B\u65B9\u539F\u56E0\u548C\u5BBF\u4E3B\u8BCA\u65AD",
   "page.expired": "\u6362\u5305\u5DF2\u8FC7\u671F\u3002",
   "page.stopped": "\u52A9\u624B\u5DF2\u505C\u6B62\u6216\u672A\u786E\u8BA4\u542F\u52A8\uFF0C\u8BF7\u6838\u5BF9\u542F\u52A8\u65E5\u5FD7\u3002",
@@ -9587,6 +9587,7 @@ var panelZh = {
   "page.stillArchive": " \u6362\u5305\u672A\u5B8C\u6210\u3002\u5F53\u524D\u670D\u52A1\u4ECE app.asar \u542F\u52A8\uFF0Capp/ \u7684\u78C1\u76D8\u5199\u5165\u8BA1\u6570\u4E0D\u80FD\u7B97\u4F5C\u672C\u6B21\u5DF2\u52A0\u8F7D\u3002",
   "page.unconfirmed": " \u6362\u5305\u672A\u5B8C\u6210\u3002\u5F53\u524D\u65E0\u6CD5\u786E\u8BA4\u5DF2\u52A0\u8F7D app/ \u4E2D\u7684\u4FEE\u6539\uFF0C\u8BF7\u52FF\u4EE5\u78C1\u76D8\u5199\u5165\u8BA1\u6570\u5224\u65AD\u3002",
   "page.unpacked": "\u2713 \u5DF2\u4ECE\u89E3\u5305\u76EE\u5F55\u542F\u52A8\uFF08\u6362\u5305\u5B8C\u6210\uFF09",
+  "page.rebuilt": "\u2713 \u5DF2\u4ECE\u91CD\u5EFA\u5F52\u6863\u542F\u52A8\uFF08\u6362\u5305\u5B8C\u6210\uFF09",
   "page.community": "\u7248\u672C ",
   "page.authRequired": "\u6F14\u7EC3\u53F0\u9700\u8981\u5148\u5B8C\u6210\u4E00\u6B21\u6388\u6743\u3002",
   "page.auth": "\u53BB\u6388\u6743",
@@ -9982,8 +9983,8 @@ var zh = {
   "steps.title": "\u5199\u5165\u6D41\u7A0B",
   "steps.1.t": "\u70B9\u300C\u5E94\u7528\u300D",
   "steps.1.d": "\u628A\u5F00\u5173\u5BF9\u5E94\u7684\u8865\u4E01\u5199\u8FDB\u5BBF\u4E3B\u6587\u4EF6\uFF0C\u5199\u524D\u81EA\u52A8\u5907\u4EFD\u3002",
-  "steps.2.t": "\u624B\u52A8\u9000\u51FA DSH",
-  "steps.2.d": "\u5982\u9700\u6362\u5305\uFF0C\u8BF7\u7B49\u4E0A\u65B9\u63D0\u793A\u5B8C\u6574\u9000\u51FA\uFF0C\u518D\u624B\u52A8\u9000\u51FA\u3002\u6362\u5305\u5B8C\u6210\u540E\u518D\u6253\u5F00\u3002",
+  "steps.2.t": "\u91CD\u542F\u6216\u9000\u51FA DSH",
+  "steps.2.d": "Windows \u70B9\u4E0A\u65B9\u300C\u91CD\u542F\u300D\u4F1A\u81EA\u52A8\u5B8C\u6574\u9000\u51FA\u3001\u6362\u5305\u5E76\u91CD\u65B0\u6253\u5F00\uFF1BmacOS \u6309 \u2318Q \u624B\u52A8\u9000\u51FA\uFF0C\u6362\u5305\u5B8C\u6210\u540E\u518D\u6253\u5F00\u3002",
   "steps.3.t": "\u56DE\u6765\u6838\u5BF9",
   "steps.3.d": "\u672C\u9875\u6570\u5B57\u5E94\u4E3A\u5168\u7EFF\uFF1B\u53C8\u51FA\u73B0\u5F85\u5E94\u7528\u8BF4\u660E\u5BBF\u4E3B\u5347\u7EA7\u8986\u76D6\u8FC7\uFF0C\u518D\u70B9\u4E00\u6B21\u3002",
   "steps.foot": "\u300C\u672C\u7AEF\u4E0D\u9002\u7528\u300D\u4E0D\u8FDB\u5206\u6BCD\uFF0C\u4E5F\u4E0D\u8BA1\u5165\u4EFB\u4F55\u5931\u8D25\u8BA1\u6570\u3002",
@@ -10363,18 +10364,18 @@ var panelEn = {
   "page.archiveUnknown": "The target still contains app.asar. The current process source is unknown.",
   "page.checkHost": "Check host diagnostics first",
   "page.retry": "Verify the desktop installation, then select Apply to try again",
-  "page.notScheduled": "Select Apply to verify the extracted files and schedule the archive switch",
+  "page.notScheduled": "Select Apply to rebuild and verify the patched app.asar, then schedule the archive switch",
   "page.reappeared": "The archive is back. The previous switch no longer confirms the current state",
   "page.backupMissing": "The original archive backup is missing. Check diagnostics",
   "page.unknownTarget": "The target installation is unknown",
   "page.unreadable": "Cannot read the switch record. Check diagnostics",
   "page.starting": "Waiting for the helper to start. Keep DSH open",
   "page.ready": "The helper is checking the archive. Keep DSH open",
-  "page.waiting": "Quit DSH completely (\u2318Q on macOS or exit from the system tray on Windows). Avoid in-app restart. Reopen DSH manually once the switch finishes",
+  "page.waiting": "Waiting for the full quit and archive switch: on Windows, select Restart above to quit, switch and reopen automatically; on macOS use \u2318Q. You can also quit completely and reopen DSH manually",
   "page.locked": "Waiting for the archive to unlock. Keep DSH closed",
   "page.moving": "Backing up the original archive. Keep DSH closed",
-  "page.complete": "Archive switch complete. Open DSH manually",
-  "page.unsealed": "Archive already moved. Open DSH manually",
+  "page.complete": "Archive switch complete. Reopen DSH",
+  "page.unsealed": "Archive already moved. Reopen DSH",
   "page.failed": "Switch failed. Check the details below and host diagnostics",
   "page.expired": "The switch expired. ",
   "page.stopped": "The helper stopped or did not confirm startup. Check the startup log. ",
@@ -10384,6 +10385,7 @@ var panelEn = {
   "page.stillArchive": " Switch incomplete. DSH started from app.asar. Writes to app/ do not confirm that the changes are loaded.",
   "page.unconfirmed": " Switch incomplete. Disk writes cannot confirm that changes in app/ are loaded.",
   "page.unpacked": "\u2713 Started from the unpacked directory",
+  "page.rebuilt": "\u2713 Started from the rebuilt archive",
   "page.community": "Version ",
   "page.authRequired": "Authorize the lab before first use.",
   "page.auth": "Review authorization",
@@ -10775,8 +10777,8 @@ var en = {
   "steps.title": "Write flow",
   "steps.1.t": "Press Apply",
   "steps.1.d": "Writes the selected patches into host files, with a backup first.",
-  "steps.2.t": "Quit DSH yourself",
-  "steps.2.d": "For an archive swap, wait for the full quit prompt. Quit manually and reopen only after the swap finishes.",
+  "steps.2.t": "Restart or quit DSH",
+  "steps.2.d": "On Windows, select Restart above to quit, swap the archive and reopen automatically. On macOS, press \u2318Q and reopen after the swap finishes.",
   "steps.3.t": "Come back and check",
   "steps.3.d": "Everything should be green. Pending again means a host upgrade overwrote it; apply once more.",
   "steps.foot": '"Not for this host" is excluded from the denominator and from every failure count.',
@@ -16453,7 +16455,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       t("page.plugin"),
-      h("b", null, info?.plugin_version || "1.0.0")
+      h("b", null, info?.plugin_version || "1.1.0")
     )
   );
 }
@@ -16539,7 +16541,8 @@ function LayoutNotice({ info }) {
       )
     );
   }
-  const confirmed = info.host_layout?.state === "unpacked_entry" && info.host_layout?.process?.matches_target === true && info.host_layout?.disk?.archive_exists === false;
+  const rebuiltArchive = info.host_layout?.state === "rebuilt_archive_entry";
+  const confirmed = info.host_layout?.state === "unpacked_entry" && info.host_layout?.process?.matches_target === true && info.host_layout?.disk?.archive_exists === false || rebuiltArchive && info.host_layout?.process?.matches_target === true;
   const diskNote = info.host_layout?.disk?.archive_exists === true ? t("page.onDisk") : "";
   const failed = [
     "failed",
@@ -16563,7 +16566,7 @@ function LayoutNotice({ info }) {
   return h(
     "details",
     { className: "dshpp-layout-details" },
-    h("summary", null, t("page.unpacked")),
+    h("summary", null, t(rebuiltArchive ? "page.rebuilt" : "page.unpacked")),
     h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail)
   );
 }
@@ -16577,11 +16580,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.0.0") return null;
+  if (!backend || backend === "1.1.0") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    t("page.mismatch", { backend, panel: "1.0.0" })
+    t("page.mismatch", { backend, panel: "1.1.0" })
   );
 }
 function PurgePageContent() {
@@ -16623,7 +16626,7 @@ function PurgePageContent() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            t("page.community") + "1.0.0"
+            t("page.community") + "1.1.0"
           ) : null
         )
       )
@@ -17807,7 +17810,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.0.0");
+    return h("span", null, "Purge \xB7 1.1.0");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays() {
